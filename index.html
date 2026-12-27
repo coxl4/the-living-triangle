@@ -716,6 +716,19 @@ function settle(){if(p===19&&!st.sub){st.testTime=elapsed+(begin?Date.now()-begi
 dictionary.splice(0,dictionary.length,...[...mapZH.keys()].filter(a=>a.length>=3).sort((a,b)=>b.length-a.length))
 
 
-if(location.protocol==='file:')$('offlineCopy').href=location.href.split('#')[0]
+const offlineLink=$('offlineCopy')
+if(location.protocol==='file:')offlineLink.href=location.href.split('#')[0]
+else offlineLink.addEventListener('click',async event=>{
+ event.preventDefault()
+ try{
+  const response=await fetch(offlineLink.href,{cache:'no-cache'})
+  if(!response.ok)throw new Error('Download unavailable')
+  const content=await response.text()
+  if(!content.includes('The Living Triangle')||!content.trim().endsWith('</html>'))throw new Error('Incomplete file')
+  save(content,offlineLink.download,'text/html;charset=utf-8')
+ }catch{
+  location.href='https://github.com/coxl4/the-living-triangle/archive/refs/heads/main.zip'
+ }
+})
 initStudent();restoreData();storeNames();go(S.last||1)
 </script></body></html>
